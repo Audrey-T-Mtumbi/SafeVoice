@@ -19,6 +19,7 @@ export type Database = {
           content: string
           created_at: string
           id: string
+          image_url: string | null
           is_admin: boolean
           report_id: string
         }
@@ -26,6 +27,7 @@ export type Database = {
           content: string
           created_at?: string
           id?: string
+          image_url?: string | null
           is_admin?: boolean
           report_id: string
         }
@@ -33,6 +35,7 @@ export type Database = {
           content?: string
           created_at?: string
           id?: string
+          image_url?: string | null
           is_admin?: boolean
           report_id?: string
         }
@@ -72,7 +75,9 @@ export type Database = {
           description: string
           id: string
           incident_type: string
+          latitude: number | null
           location: string | null
+          longitude: number | null
           status: Database["public"]["Enums"]["report_status"]
           updated_at: string
         }
@@ -83,7 +88,9 @@ export type Database = {
           description: string
           id?: string
           incident_type: string
+          latitude?: number | null
           location?: string | null
+          longitude?: number | null
           status?: Database["public"]["Enums"]["report_status"]
           updated_at?: string
         }
@@ -94,7 +101,9 @@ export type Database = {
           description?: string
           id?: string
           incident_type?: string
+          latitude?: number | null
           location?: string | null
+          longitude?: number | null
           status?: Database["public"]["Enums"]["report_status"]
           updated_at?: string
         }
@@ -103,17 +112,17 @@ export type Database = {
       user_roles: {
         Row: {
           id: string
-          role: Database["public"]["Enums"]["app_role"]
+          role: string
           user_id: string
         }
         Insert: {
           id?: string
-          role: Database["public"]["Enums"]["app_role"]
+          role: string
           user_id: string
         }
         Update: {
           id?: string
-          role?: Database["public"]["Enums"]["app_role"]
+          role?: string
           user_id?: string
         }
         Relationships: []
@@ -125,14 +134,63 @@ export type Database = {
     Functions: {
       has_role: {
         Args: {
-          _role: Database["public"]["Enums"]["app_role"]
+          _role: string
           _user_id: string
         }
         Returns: boolean
       }
+      is_staff: {
+        Args: {
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      can_access_incident_type: {
+        Args: {
+          _incident_type: string
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      can_access_report: {
+        Args: {
+          _report_id: string
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      submit_report: {
+        Args: {
+          p_incident_type: string
+          p_description: string
+          p_date_occurred?: string | null
+          p_latitude?: number | null
+          p_longitude?: number | null
+        }
+        Returns: string
+      }
+      get_report_by_tracking_id: {
+        Args: {
+          p_anonymous_id: string
+        }
+        Returns: Database["public"]["Tables"]["reports"]["Row"][]
+      }
+      get_messages_by_tracking_id: {
+        Args: {
+          p_anonymous_id: string
+        }
+        Returns: Database["public"]["Tables"]["messages"]["Row"][]
+      }
+      add_reporter_message: {
+        Args: {
+          p_anonymous_id: string
+          p_content?: string | null
+          p_image_url?: string | null
+        }
+        Returns: string
+      }
     }
     Enums: {
-      app_role: "admin" | "user"
       report_status: "pending" | "in_review" | "resolved" | "dismissed"
     }
     CompositeTypes: {
@@ -261,7 +319,6 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user"],
       report_status: ["pending", "in_review", "resolved", "dismissed"],
     },
   },
